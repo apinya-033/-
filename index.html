@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ร้านก๋วยเตี๋ยว - ระบบสั่งอาหาร</title>
+<style>
+    body { font-family: 'Tahoma', sans-serif; background: #fff7ed; padding: 20px; color: #431407; }
+    h1 { color: #c2410c; border-bottom: 2px solid #fb923c; padding-bottom: 10px; text-align: center; }
+    h2 { color: #9a3412; font-size: 1.1rem; margin-top: 15px; border-left: 4px solid #fb923c; padding-left: 10px; }
+    button { padding: 10px 18px; margin: 5px; background: #fb923c; border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
+    button:hover { background: #ea580c; }
+    .page { display: none; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 550px; margin: auto; }
+    select, input[type="text"], input[type="password"] { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #fdba74; border-radius: 5px; box-sizing: border-box; }
+    .topping-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #fffaf5; padding: 10px; border-radius: 8px; }
+    .order-item { background: #fff2e2; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid #fb923c; }
+    .price-tag { font-weight: bold; color: #c2410c; float: right; }
+    .radio-group { display: flex; gap: 15px; background: #fef3c7; padding: 10px; border-radius: 8px; justify-content: center; }
+    .menu-img-preview { width: 120px; display: block; margin: 10px auto; border-radius: 10px; border: 2px solid #fb923c; }
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="page">
+    <h1>Login พนักงาน</h1>
+    <input id="loginUser" placeholder="ชื่อผู้ใช้งาน">
+    <input id="loginPass" type="password" placeholder="รหัสผ่าน">
+    <button onclick="login()" style="width:100%">เข้าสู่ระบบ</button>
+</div>
+
+<div id="homePage" class="page">
+    <h1>เมนูหลัก</h1>
+    <p id="welcome" style="font-weight: bold; text-align: center; color: #ea580c;"></p>
+    <button onclick="showPage('tablePage')" style="width:100%">🛒 สั่งอาหาร / เลือกโต๊ะ</button>
+    <button onclick="showPage('statusPage')" style="width:100%">📊 สถานะโต๊ะ</button>
+    <button onclick="showPage('employeePage'); loadEmployees();" style="width:100%">👥 ข้อมูลพนักงาน</button>
+    <button onclick="showPage('summaryPage'); loadSummary();" style="width:100%">💰 สรุปยอดรายวัน</button>
+    <br><br>
+    <button onclick="logout()" style="background: #94a3b8; width:100%">ออกจากระบบ</button>
+</div>
+
+<div id="tablePage" class="page">
+    <h1>เลือกโต๊ะ</h1>
+    <div id="tableList" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
+    <br>
+    <button onclick="showPage('homePage')" style="width:100%">ย้อนกลับ</button>
+</div>
+
+<div id="menuPage" class="page">
+    <h1>โต๊ะ <span id="selectedTableNo"></span></h1>
+    
+    <h2>1. เมนูก๋วยเตี๋ยว</h2>
+    <select id="menuSelect" onchange="updateMenuImg()"></select>
+    <img id="currentMenuImg" class="menu-img-preview" src="">
+
+    <h2>2. ขนาด</h2>
+    <div class="radio-group">
+        <label><input type="radio" name="size" value="ธรรมดา" checked> ธรรมดา</label>
+        <label><input type="radio" name="size" value="พิเศษ"> พิเศษ (+10฿)</label>
+    </div>
+
+    <h2>3. เลือกเส้น</h2>
+    <select id="noodleSelect"></select>
+
+    <h2>4. ท็อปปิ้ง (+10฿ - 15฿)</h2>
+    <div id="toppingList" class="topping-grid"></div>
+
+    <h2>5. เมนูน้ำ</h2>
+    <select id="drinkSelect"></select>
+
+    <hr>
+    <button onclick="addOrder()" style="background: #22c55e; width: 100%;">+ เพิ่มลงตะกร้า</button>
+    <button onclick="goToPayment()" style="background: #3b82f6; width: 100%;">ดูรายการที่สั่ง / จ่ายเงิน</button>
+    <button onclick="showPage('tablePage')" style="width: 100%; background: #94a3b8;">ย้อนกลับ</button>
+</div>
+
+<div id="paymentPage" class="page">
+    <h1>สรุปรายการอาหาร</h1>
+    <div id="orderList"></div>
+    <div style="background: #431407; color: white; padding: 15px; border-radius: 8px; margin-top: 15px;">
+        <h3 style="margin:0; text-align: right;">รวมทั้งหมด: <span id="totalPrice">0</span> บาท</h3>
+    </div>
+    <br>
+    <button onclick="pay()" style="background: #22c55e; width: 100%; font-size: 1.2rem;">ยืนยันชำระเงิน</button>
+    <button onclick="showPage('menuPage')" style="width: 100%; margin-top: 10px;">สั่งเพิ่ม</button>
+</div>
+
+<div id="statusPage" class="page">
+    <h1>สถานะโต๊ะ</h1>
+    <div id="statusList"></div><br>
+    <button onclick="showPage('homePage')">กลับหน้าหลัก</button>
+</div>
+
+<div id="employeePage" class="page">
+    <h1>ข้อมูลพนักงาน</h1>
+    <div id="employeeList"></div><br>
+    <button onclick="showPage('homePage')">กลับหน้าหลัก</button>
+</div>
+
+<div id="summaryPage" class="page">
+    <h1>สรุปยอดรายวัน</h1>
+    <div id="summaryResult" style="background: #f3f4f6; padding: 15px; border-radius: 8px; font-family: monospace;"></div><br>
+    <button onclick="showPage('homePage')">กลับหน้าหลัก</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
